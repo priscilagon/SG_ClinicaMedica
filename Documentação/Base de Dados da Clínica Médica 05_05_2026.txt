@@ -1,0 +1,498 @@
+﻿Creates************************************************************************************************
+CREATE DATABASE clinica_medica_db;
+
+
+-- Tabela plano de Saude
+CREATE TABLE plano_saude (
+    id_plano int PRIMARY KEY AUTO_INCREMENT,
+    nome_plano varchar(50) NOT NULL,    
+    operadora varchar(100),            
+    tipo_plano varchar(30),             
+    telefone_contato varchar(20)      
+);
+
+
+-- Tabela Especialidade (Nova Entidade)
+CREATE TABLE Especialidade (
+    id_especialidade int PRIMARY KEY AUTO_INCREMENT,
+    nome_especialidade varchar(100) NOT NULL,
+    descricao TEXT
+);
+
+
+-- Table paciente
+CREATE TABLE Paciente (
+    id_paciente int PRIMARY KEY AUTO_INCREMENT,
+    nome varchar(120) NOT NULL,
+    cpf varchar(14) UNIQUE,
+    data_nascimento DATE NOT NULL,
+    sexo ENUM('M','F'),
+    telefone varchar(20),
+    endereco varchar(150),
+    id_plano int,
+    FOREIGN KEY (id_plano) REFERENCES plano_saude(id_plano)
+);
+
+
+-- Tabela Médico 
+CREATE TABLE Medico (
+    id_medico int PRIMARY KEY AUTO_INCREMENT,
+    nome varchar(120) NOT NULL,
+    crm varchar(20) UNIQUE NOT NULL,
+    telefone varchar(20),
+    email varchar(100),
+    id_especialidade int,
+    FOREIGN KEY (id_especialidade) REFERENCES Especialidade(id_especialidade)
+);
+
+
+-- Tabela Consulta
+CREATE TABLE Consulta (
+    id_consulta int PRIMARY KEY AUTO_INCREMENT,
+    data_consulta DATE NOT NULL,
+    hora_consulta TIME NOT NULL,
+    status varchar(20) DEFAULT 'Agendada',
+    id_paciente int NOT NULL,
+    id_medico int NOT NULL,
+    FOREIGN KEY (id_paciente) REFERENCES Paciente(id_paciente),
+    FOREIGN KEY (id_medico) REFERENCES Medico(id_medico)
+);
+
+
+-- Tabela Prontuário
+CREATE TABLE Prontuario (
+    id_prontuario int PRIMARY KEY AUTO_INCREMENT,
+    anamnese TEXT,
+    diagnostico TEXT,
+    data_registro TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    id_paciente int NOT NULL,
+    id_consulta int UNIQUE NOT NULL, 
+    FOREIGN KEY (id_paciente) REFERENCES Paciente(id_paciente),
+    FOREIGN KEY (id_consulta) REFERENCES Consulta(id_consulta)
+);
+
+
+-- Tabela Medicamento
+CREATE TABLE Medicamento (
+    id_medicamento int PRIMARY KEY AUTO_INCREMENT,
+    nome_generico varchar(100) NOT NULL,
+    nome_comercial varchar(100),
+    fabricante varchar(100),
+    dosagem_padrao varchar(50)
+);
+
+
+-- Tabela Associativa para Prescrições
+CREATE TABLE Prescricao (
+    id_prescricao int PRIMARY KEY AUTO_INCREMENT,
+    id_prontuario int NOT NULL,
+    id_medicamento int NOT NULL,
+    instrucoes_uso varchar(255),
+    FOREIGN KEY (id_prontuario) REFERENCES Prontuario(id_prontuario),
+    FOREIGN KEY (id_medicamento) REFERENCES Medicamento(id_medicamento)
+);
+
+
+Inserts***********************************************************************************************
+– Insert Plano de Saude
+INSERT INTO plano_saude (nome_plano, operadora, tipo_plano, telefone_contato) 
+VALUES
+('Plano Essencial', 'Unimed Manaus', 'Individual', '(92) 98411-2301'),
+('Plano Premium', 'Hapvida', 'Familiar', '(92) 98122-7743'),
+('Plano Básico', 'Bradesco Saúde', 'Individual', '(92) 99234-1122'),
+('Plano Ouro', 'SulAmérica Saúde', 'Empresarial', '(92) 98876-5544'),
+('Plano Prata', 'Amil', 'Familiar', '(92) 99123-9988'),
+('Plano Top Vida', 'Hapvida', 'Individual', '(92) 98567-3321'),
+('Plano Max Saúde', 'Unimed Manaus', 'Empresarial', '(92) 99345-6677'),
+('Plano Total Care', 'SulAmérica Saúde', 'Familiar', '(92) 98234-7788'),
+('Plano Vida Mais', 'Bradesco Saúde', 'Individual', '(92) 98456-9900'),
+('Plano Saúde Já', 'Amil', 'Empresarial', '(92) 98765-2233'),
+('Plano Essencial Plus', 'Unimed Manaus', 'Familiar', '(92) 98654-1122'),
+('Plano Premium Plus', 'Hapvida', 'Individual', '(92) 98111-3344'),
+('Plano Básico Flex', 'Bradesco Saúde', 'Familiar', '(92) 99222-4455'),
+('Plano Ouro Max', 'SulAmérica Saúde', 'Empresarial', '(92) 98888-1234'),
+('Plano Prata Light', 'Amil', 'Individual', '(92) 99001-5678'),
+('Plano Top Vida Plus', 'Hapvida', 'Empresarial', '(92) 98555-7788'),
+('Plano Max Saúde Plus', 'Unimed Manaus', 'Familiar', '(92) 99333-8899'),
+('Plano Total Care Max', 'SulAmérica Saúde', 'Individual', '(92) 98222-6677'),
+('Plano Vida Mais Plus', 'Bradesco Saúde', 'Empresarial', '(92) 98444-5566'),
+('Plano Saúde Já Plus', 'Amil', 'Familiar', '(92) 98777-9999'),
+('Plano Smart Saúde', 'Unimed Manaus', 'Individual', '(92) 98123-4567'),
+('Plano Família Protegida', 'Hapvida', 'Familiar', '(92) 98234-5678'),
+('Plano Empresarial Top', 'Bradesco Saúde', 'Empresarial', '(92) 98345-6789'),
+('Plano Ouro Executivo', 'SulAmérica Saúde', 'Empresarial', '(92) 98456-7890'),
+('Plano Prata Econômico', 'Amil', 'Individual', '(92) 98567-8901'),
+('Plano Vida Completa', 'Unimed Manaus', 'Familiar', '(92) 98678-9012'),
+('Plano Saúde Total', 'Hapvida', 'Empresarial', '(92) 98789-0123'),
+('Plano Mais Vida', 'Bradesco Saúde', 'Individual', '(92) 98890-1234'),
+('Plano Proteção Saúde', 'SulAmérica Saúde', 'Familiar', '(92) 98901-2345'),
+('Plano Cuidado Integral', 'Amil', 'Empresarial', '(92) 99012-3456');
+
+
+– Insert Especialidade
+INSERT INTO Especialidade (nome_especialidade, descricao) 
+VALUES
+('Clínico Geral', 'Atendimento médico geral para diagnóstico inicial e encaminhamento.'),
+('Cardiologia', 'Especialidade voltada para o diagnóstico e tratamento de doenças do coração.'),
+('Dermatologia', 'Tratamento de doenças da pele, cabelo e unhas.'),
+('Pediatria', 'Atendimento médico para crianças e adolescentes.'),
+('Ginecologia', 'Saúde do sistema reprodutor feminino.'),
+('Ortopedia', 'Tratamento de ossos, músculos e articulações.'),
+('Neurologia', 'Doenças do sistema nervoso central e periférico.'),
+('Oftalmologia', 'Cuidados com a visão e doenças dos olhos.'),
+('Otorrinolaringologia', 'Tratamento de ouvido, nariz e garganta.'),
+('Endocrinologia', 'Doenças hormonais e metabólicas.'),
+('Psiquiatria', 'Diagnóstico e tratamento de transtornos mentais.'),
+('Urologia', 'Sistema urinário e reprodutor masculino.'),
+('Gastroenterologia', 'Sistema digestivo e órgãos associados.'),
+('Nefrologia', 'Doenças dos rins.'),
+('Hematologia', 'Estudo e tratamento das doenças do sangue.'),
+('Oncologia', 'Tratamento de câncer e tumores.'),
+('Reumatologia', 'Doenças autoimunes e articulares.'),
+('Infectologia', 'Doenças infecciosas e parasitárias.'),
+('Imunologia', 'Sistema imunológico e suas disfunções.'),
+('Medicina do Trabalho', 'Saúde e segurança no ambiente de trabalho.'),
+('Medicina Esportiva', 'Prevenção e tratamento de lesões esportivas.'),
+('Cirurgia Geral', 'Procedimentos cirúrgicos diversos.'),
+('Cirurgia Plástica', 'Procedimentos estéticos e reconstrutivos.'),
+('Anestesiologia', 'Administração de anestesia em procedimentos médicos.'),
+('Radiologia', 'Exames de imagem para diagnóstico.'),
+('Patologia', 'Estudo de doenças através de exames laboratoriais.'),
+('Genética Médica', 'Doenças hereditárias e aconselhamento genético.'),
+('Geriatria', 'Cuidados com a saúde de idosos.'),
+('Pneumologia', 'Doenças respiratórias.'),
+('Angiologia', 'Doenças dos vasos sanguíneos e linfáticos.');
+
+
+– Insert Paciente
+INSERT INTO Paciente (nome, cpf, data_nascimento, sexo, telefone, endereco, id_plano) VALUES
+('João Silva', '123.456.789-01', '1990-05-10', 'M', '(92) 99111-1111', 'Rua A, 100', 1),
+('Maria Souza', '123.456.789-02', '1985-08-20', 'F', '(92) 99222-2222', 'Rua B, 200', 2),
+('Carlos Oliveira', '123.456.789-03', '1978-03-15', 'M', '(92) 99333-3333', 'Rua C, 300', 3),
+('Ana Costa', '123.456.789-04', '1995-11-25', 'F', '(92) 99444-4444', 'Rua D, 400', 4),
+('Pedro Santos', '123.456.789-05', '2000-01-30', 'M', '(92) 99555-5555', 'Rua E, 500', 5),
+('Juliana Lima', '123.456.789-06', '1992-07-12', 'F', '(92) 99666-6666', 'Rua F, 600', 6),
+('Marcos Pereira', '123.456.789-07', '1988-09-09', 'M', '(92) 99777-7777', 'Rua G, 700', 7),
+('Fernanda Rocha', '123.456.789-08', '1999-02-18', 'F', '(92) 99888-8888', 'Rua H, 800', 8),
+('Lucas Alves', '123.456.789-09', '1983-06-05', 'M', '(92) 99999-9999', 'Rua I, 900', 9),
+('Camila Martins', '123.456.789-10', '1997-12-22', 'F', '(92) 98111-0000', 'Rua J, 1000', 10),
+('Bruno Ferreira', '123.456.789-11', '1991-04-14', 'M', '(92) 98222-0000', 'Rua K, 1100', 11),
+('Patricia Gomes', '123.456.789-12', '1986-10-01', 'F', '(92) 98333-0000', 'Rua L, 1200', 12),
+('Rafael Ribeiro', '123.456.789-13', '1993-03-03', 'M', '(92) 98444-0000', 'Rua M, 1300', 13),
+('Amanda Carvalho', '123.456.789-14', '2001-05-17', 'F', '(92) 98555-0000', 'Rua N, 1400', 14),
+('Diego Barros', '123.456.789-15', '1989-07-07', 'M', '(92) 98666-0000', 'Rua O, 1500', 15),
+('Larissa Teixeira', '123.456.789-16', '1996-09-29', 'F', '(92) 98777-0000', 'Rua P, 1600', 16),
+('Gustavo Araujo', '123.456.789-17', '1982-11-11', 'M', '(92) 98888-0000', 'Rua Q, 1700', 17),
+('Beatriz Freitas', '123.456.789-18', '1994-02-02', 'F', '(92) 98999-0000', 'Rua R, 1800', 18),
+('Thiago Mendes', '123.456.789-19', '1975-08-08', 'M', '(92) 99000-0000', 'Rua S, 1900', 19),
+('Vanessa Batista', '123.456.789-20', '1998-06-06', 'F', '(92) 99123-0000', 'Rua T, 2000', 20),
+('Eduardo Nunes', '123.456.789-21', '1987-01-21', 'M', '(92) 99234-0000', 'Rua U, 2100', 21),
+('Renata Dias', '123.456.789-22', '1990-04-04', 'F', '(92) 99345-0000', 'Rua V, 2200', 22),
+('Felipe Moraes', '123.456.789-23', '1984-12-12', 'M', '(92) 99456-0000', 'Rua W, 2300', 23),
+('Carla Duarte', '123.456.789-24', '1992-03-30', 'F', '(92) 99567-0000', 'Rua X, 2400', 24),
+('André Cardoso', '123.456.789-25', '1979-09-19', 'M', '(92) 99678-0000', 'Rua Y, 2500', 25),
+('Paula Correia', '123.456.789-26', '1995-10-10', 'F', '(92) 99789-0000', 'Rua Z, 2600', 26),
+('Rodrigo Pacheco', '123.456.789-27', '1981-07-27', 'M', '(92) 99890-0000', 'Rua AA, 2700', 27),
+('Tatiane Lopes', '123.456.789-28', '1999-11-11', 'F', '(92) 99901-0000', 'Rua AB, 2800', 28),
+('Leonardo Farias', '123.456.789-29', '1986-02-14', 'M', '(92) 98102-0000', 'Rua AC, 2900', 29),
+('Aline Moura', '123.456.789-30', '2002-08-08', 'F', '(92) 98203-0000', 'Rua AD, 3000', 30);
+
+
+– Insert Médico
+INSERT INTO Medico (nome, crm, telefone, email, id_especialidade) 
+VALUES
+('Dr. Paulo Cardoso', 'CRM1001', '(92) 99111-1001', 'paulo@clinica.com', 1),
+('Dra. Mariana Alves', 'CRM1002', '(92) 99111-1002', 'mariana@clinica.com', 2),
+('Dr. Ricardo Souza', 'CRM1003', '(92) 99111-1003', 'ricardo@clinica.com', 3),
+('Dra. Juliana Costa', 'CRM1004', '(92) 99111-1004', 'juliana@clinica.com', 4),
+('Dr. Felipe Rocha', 'CRM1005', '(92) 99111-1005', 'felipe@clinica.com', 5),
+('Dra. Camila Lima', 'CRM1006', '(92) 99111-1006', 'camila@clinica.com', 6),
+('Dr. Bruno Mendes', 'CRM1007', '(92) 99111-1007', 'bruno@clinica.com', 7),
+('Dra. Fernanda Gomes', 'CRM1008', '(92) 99111-1008', 'fernanda@clinica.com', 8),
+('Dr. Gustavo Ribeiro', 'CRM1009', '(92) 99111-1009', 'gustavo@clinica.com', 9),
+('Dra. Patrícia Freitas', 'CRM1010', '(92) 99111-1010', 'patricia@clinica.com', 10),
+('Dr. André Teixeira', 'CRM1011', '(92) 99111-1011', 'andre@clinica.com', 11),
+('Dra. Carla Barros', 'CRM1012', '(92) 99111-1012', 'carla@clinica.com', 12),
+('Dr. Diego Nunes', 'CRM1013', '(92) 99111-1013', 'diego@clinica.com', 13),
+('Dra. Renata Dias', 'CRM1014', '(92) 99111-1014', 'renata@clinica.com', 14),
+('Dr. Eduardo Moraes', 'CRM1015', '(92) 99111-1015', 'eduardo@clinica.com', 15),
+('Dra. Paula Duarte', 'CRM1016', '(92) 99111-1016', 'paula@clinica.com', 16),
+('Dr. Rodrigo Batista', 'CRM1017', '(92) 99111-1017', 'rodrigo@clinica.com', 17),
+('Dra. Aline Lopes', 'CRM1018', '(92) 99111-1018', 'aline@clinica.com', 18),
+('Dr. Leonardo Farias', 'CRM1019', '(92) 99111-1019', 'leonardo@clinica.com', 19),
+('Dra. Tatiane Correia', 'CRM1020', '(92) 99111-1020', 'tatiane@clinica.com', 20),
+('Dr. Rafael Pacheco', 'CRM1021', '(92) 99111-1021', 'rafael@clinica.com', 21),
+('Dra. Vanessa Moura', 'CRM1022', '(92) 99111-1022', 'vanessa@clinica.com', 22),
+('Dr. Lucas Martins', 'CRM1023', '(92) 99111-1023', 'lucas@clinica.com', 23),
+('Dra. Beatriz Cardoso', 'CRM1024', '(92) 99111-1024', 'beatriz@clinica.com', 24),
+('Dr. Thiago Ferreira', 'CRM1025', '(92) 99111-1025', 'thiago@clinica.com', 25),
+('Dra. Larissa Alves', 'CRM1026', '(92) 99111-1026', 'larissa@clinica.com', 26),
+('Dr. Marcos Silva', 'CRM1027', '(92) 99111-1027', 'marcos@clinica.com', 27),
+('Dra. Amanda Gomes', 'CRM1028', '(92) 99111-1028', 'amanda@clinica.com', 28),
+('Dr. Pedro Santos', 'CRM1029', '(92) 99111-1029', 'pedro@clinica.com', 29),
+('Dra. Juliana Pereira', 'CRM1030', '(92) 99111-1030', 'juliana2@clinica.com', 30);
+
+
+– Insert Consulta
+INSERT INTO Consulta (data_consulta, hora_consulta, status, id_paciente, id_medico) VALUES
+('2025-05-01','08:00:00','Agendada',1,1),
+('2025-05-01','09:00:00','Realizada',2,2),
+('2025-05-01','10:00:00','Cancelada',3,3),
+('2025-05-02','08:30:00','Agendada',4,4),
+('2025-05-02','09:30:00','Realizada',5,5),
+('2025-05-03','08:00:00','Agendada',6,6),
+('2025-05-03','09:00:00','Realizada',7,7),
+('2025-05-03','10:00:00','Agendada',8,8),
+('2025-05-04','08:00:00','Realizada',9,9),
+('2025-05-04','09:00:00','Cancelada',10,10),
+('2025-05-05','08:00:00','Agendada',11,11),
+('2025-05-05','09:00:00','Realizada',12,12),
+('2025-05-05','10:00:00','Agendada',13,13),
+('2025-05-06','08:00:00','Realizada',14,14),
+('2025-05-06','09:00:00','Agendada',15,15),
+('2025-05-07','08:00:00','Agendada',16,16),
+('2025-05-07','09:00:00','Realizada',17,17),
+('2025-05-07','10:00:00','Cancelada',18,18),
+('2025-05-08','08:00:00','Agendada',19,19),
+('2025-05-08','09:00:00','Realizada',20,20),
+('2025-05-09','08:00:00','Agendada',21,21),
+('2025-05-09','09:00:00','Realizada',22,22),
+('2025-05-09','10:00:00','Agendada',23,23),
+('2025-05-10','08:00:00','Realizada',24,24),
+('2025-05-10','09:00:00','Agendada',25,25),
+('2025-05-11','08:00:00','Agendada',26,26),
+('2025-05-11','09:00:00','Realizada',27,27),
+('2025-05-11','10:00:00','Agendada',28,28),
+('2025-05-12','08:00:00','Realizada',29,29),
+('2025-05-12','09:00:00','Agendada',30,30);
+
+
+– Insert Prontuário
+INSERT INTO Prontuario (anamnese, diagnostico, id_paciente, id_consulta) 
+VALUES
+('Dor de cabeça frequente', 'Enxaqueca',1,1),
+('Febre e tosse', 'Gripe',2,2),
+('Dor abdominal', 'Gastrite',3,3),
+('Dor nas costas', 'Hérnia leve',4,4),
+('Cansaço excessivo', 'Anemia',5,5),
+('Dor no peito', 'Arritmia',6,6),
+('Alergia na pele', 'Dermatite',7,7),
+('Dificuldade de visão', 'Miopia',8,8),
+('Dor de ouvido', 'Otite',9,9),
+('Ganho de peso', 'Hipotireoidismo',10,10),
+('Ansiedade', 'Transtorno leve',11,11),
+('Dor ao urinar', 'Infecção urinária',12,12),
+('Azia constante', 'Refluxo',13,13),
+('Inchaço', 'Problema renal leve',14,14),
+('Cansaço', 'Anemia leve',15,15),
+('Dor nas articulações', 'Artrite',16,16),
+('Febre alta', 'Infecção viral',17,17),
+('Alergia', 'Rinite',18,18),
+('Queda de cabelo', 'Estresse',19,19),
+('Falta de ar', 'Asma',20,20),
+('Dor muscular', 'Distensão',21,21),
+('Dor lombar', 'Problema postural',22,22),
+('Pressão alta', 'Hipertensão',23,23),
+('Dor no joelho', 'Lesão leve',24,24),
+('Tontura', 'Labirintite',25,25),
+('Insônia', 'Distúrbio do sono',26,26),
+('Irritação', 'Estresse',27,27),
+('Febre', 'Infecção',28,28),
+('Dor de garganta', 'Amigdalite',29,29),
+('Cansaço', 'Fadiga',30,30);
+
+
+– Insert Medicamento
+INSERT INTO Medicamento (nome_generico, nome_comercial, fabricante, dosagem_padrao) VALUES
+('Paracetamol', 'Tylenol', 'Johnson & Johnson', '500mg'),
+('Ibuprofeno', 'Advil', 'Pfizer', '400mg'),
+('Dipirona', 'Novalgina', 'Sanofi', '500mg'),
+('Amoxicilina', 'Amoxil', 'GlaxoSmithKline', '500mg'),
+('Azitromicina', 'Zitromax', 'Pfizer', '500mg'),
+('Omeprazol', 'Losec', 'AstraZeneca', '20mg'),
+('Losartana', 'Cozaar', 'Merck', '50mg'),
+('Atenolol', 'Tenormin', 'AstraZeneca', '50mg'),
+('Metformina', 'Glifage', 'Merck', '850mg'),
+('Sinvastatina', 'Zocor', 'Merck', '20mg'),
+('Hidroclorotiazida', 'Clorana', 'EMS', '25mg'),
+('Prednisona', 'Meticorten', 'EMS', '20mg'),
+('Cetirizina', 'Zyrtec', 'UCB Pharma', '10mg'),
+('Loratadina', 'Claritin', 'Bayer', '10mg'),
+('Salbutamol', 'Aerolin', 'GlaxoSmithKline', '100mcg'),
+('Insulina', 'Humulin', 'Eli Lilly', '100UI/ml'),
+('Fluoxetina', 'Prozac', 'Eli Lilly', '20mg'),
+('Sertralina', 'Zoloft', 'Pfizer', '50mg'),
+('Clonazepam', 'Rivotril', 'Roche', '2mg'),
+('Diazepam', 'Valium', 'Roche', '5mg'),
+('Nimesulida', 'Nisulid', 'EMS', '100mg'),
+('Meloxicam', 'Mobic', 'Boehringer', '15mg'),
+('Ciprofloxacino', 'Cipro', 'Bayer', '500mg'),
+('Levofloxacino', 'Levaquin', 'Sanofi', '500mg'),
+('Ácido Fólico', 'Folacin', 'EMS', '5mg'),
+('Vitamina D', 'Addera D3', 'Sanofi', '2000UI'),
+('Complexo B', 'Citoneurin', 'Merck', '1 comprimido'),
+('Buscopan', 'Buscopan Composto', 'Boehringer', '10mg'),
+('Simeticona', 'Luftal', 'EMS', '125mg'),
+('Ranitidina', 'Antak', 'Sanofi', '150mg');
+
+
+– Insert Prescrição
+INSERT INTO Prescricao (id_prontuario, id_medicamento, instrucoes_uso) 
+VALUES
+(1,1,'Tomar 1 comprimido a cada 8 horas'),
+(2,2,'Tomar após refeições'),
+(3,6,'Tomar em jejum pela manhã'),
+(4,21,'Tomar 2x ao dia'),
+(5,25,'1 comprimido diário'),
+(6,7,'Uso contínuo, 1x ao dia'),
+(7,13,'Tomar 1x ao dia'),
+(8,14,'Tomar à noite'),
+(9,3,'Tomar em caso de dor'),
+(10,9,'Tomar após almoço'),
+(11,17,'Tomar pela manhã'),
+(12,23,'Completar tratamento de 7 dias'),
+(13,6,'Antes do café da manhã'),
+(14,11,'Tomar 1x ao dia'),
+(15,25,'Suplemento diário'),
+(16,22,'Tomar após refeições'),
+(17,4,'Tomar por 7 dias'),
+(18,13,'Uso contínuo'),
+(19,26,'1 cápsula diária'),
+(20,15,'Usar inalador se necessário'),
+(21,2,'Tomar em caso de dor'),
+(22,8,'Uso contínuo'),
+(23,7,'Controle de pressão'),
+(24,21,'Tomar 2x ao dia'),
+(25,19,'Tomar antes de dormir'),
+(26,20,'Uso controlado'),
+(27,17,'1x ao dia'),
+(28,3,'Em caso de febre'),
+(29,4,'Tomar por 5 dias'),
+(30,1,'Tomar se houver dor');
+
+
+Alterações********************************************************************************************
+ALTER TABLE Paciente
+MODIFY COLUMN sexo ENUM('M','F') NOT NULL;
+DESCRIBE Paciente;
+  
+
+
+
+ALTER TABLE Consulta
+MODIFY status ENUM('Agendada','Realizada','Cancelada') DEFAULT 'Agendada';
+  
+
+
+
+Consultas Avançadas (DML, DDL, DTL, DQL, DCL)**********************************************
+DML (Data Manipulation Language): Manipula dados nas tabelas (sem alterar estrutura).
+
+
+1. Atualizar telefone de um paciente
+UPDATE Paciente
+SET telefone = '(92) 99900-1111'
+WHERE id_paciente = 1;
+
+
+  
+
+2. Remover uma um medicamento especifico
+DELETE FROM medicamento
+WHERE id_medicamento = 30;
+
+
+  
+
+  
+
+
+
+DQL (Data Query Language): Consulta dados (alguns chamam de DML, mas prefira DQL em provas).
+1. Listar todas as consultas com o médico de id 1
+SELECT * FROM consulta WHERE id_medico = 1;
+  
+
+2. Quantidade de consultas por status
+SELECT 
+                status,
+            COUNT(*) AS total
+FROM Consulta
+GROUP BY status;
+  
+
+DDL (Data Definition Language): Cria/altera estruturas como tabelas.
+1. Alterar coluna sexo para ENUM
+ALTER TABLE Paciente
+MODIFY sexo ENUM('M','F') NOT NULL;
+  
+
+
+
+
+
+2. Adicionar coluna email no paciente
+ALTER TABLE Paciente
+ADD email VARCHAR(100);
+
+
+  
+
+  
+
+
+
+DCL (Data Control Language): Controla permissões e segurança.
+1. Criar usuário e dar permissão de leitura
+CREATE USER 'usuario_clinica'@'localhost' IDENTIFIED BY '123456';
+GRANT SELECT ON clinica_medica_db.* TO 'usuario_clinica'@'localhost';
+
+
+  
+
+
+
+2. Revogar permissão de DELETE
+REVOKE DELETE ON clinica_medica_db.* FROM 'usuario_clinica'@'localhost';
+  
+
+DTL (Data Transaction Language): Gerencia transações (confirma ou desfaz).
+1. COMMIT
+START TRANSACTION;
+
+
+UPDATE Paciente
+SET telefone = '(92) 98888-7777'
+WHERE id_paciente = 2;
+
+
+COMMIT;
+
+
+✔ Confirma a alteração no banco 
+
+
+  
+
+
+
+  
+
+
+
+
+
+2. ROLLBACK
+SELECT * FROM paciente
+WHERE id_paciente = 2;
+
+
+START TRANSACTION;
+
+
+UPDATE Paciente
+SET telefone = '(92) 98423-2222'
+WHERE id_paciente = 2;
+
+
+ROLLBACK;
