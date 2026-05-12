@@ -1,3 +1,158 @@
+Sistema de Clínica Médica
+
+#1. Criação do Banco de Dados
+Descrição: Criação do banco principal onde todas as tabelas da clínica médica serão armazenadas.
+
+CREATE DATABASE clinica_medica_db;
+
+#2. Criação das Tabelas (DDL – Data Definition Language)
+
+##2.1 Tabela Plano de Saúde
+Descrição: Armazena informações dos planos de saúde disponíveis para pacientes.
+
+CREATE TABLE plano_saude (...)
+
+#2.2 Tabela Especialidade Médica
+Descrição: Registra as especialidades médicas dos profissionais.
+
+CREATE TABLE Especialidade (...)
+
+
+##2.3 Tabela Paciente
+Descrição: Contém os dados pessoais dos pacientes e vínculo com plano de saúde.
+
+CREATE TABLE Paciente (...)
+
+#2.4 Tabela Médico
+Descrição: Armazena dados dos médicos e suas especialidades.
+
+CREATE TABLE Medico (...)
+
+#2.5 Tabela Consulta
+Descrição: Registra agendamentos, horários e status das consultas.
+
+CREATE TABLE Consulta (...)
+
+#2.6 Tabela Prontuário Médico
+Descrição: Contém histórico clínico do paciente e diagnósticos.
+
+CREATE TABLE Prontuario (...)
+
+##2.7 Tabela Medicamento
+Descrição: Cadastro de medicamentos disponíveis para prescrição.
+
+CREATE TABLE Medicamento (...)
+
+#2.8 Tabela Prescrição Médica
+Descrição: Relaciona medicamentos prescritos aos prontuários.
+
+CREATE TABLE Prescricao (...)
+
+#3. Inserção de Dados (DML – Data Manipulation Language)
+#3.1 Inserção de Planos de Saúde
+Descrição: Cadastro inicial de diversos planos de saúde.
+
+INSERT INTO plano_saude ...
+
+##3.2 Inserção de Especialidades Médicas
+Descrição: Cadastro de todas as especialidades médicas da clínica.
+
+INSERT INTO Especialidade ...
+
+
+##3.3 Inserção de Pacientes
+Descrição: Cadastro completo de pacientes com vínculo ao plano de saúde.
+
+INSERT INTO Paciente ...
+
+##3.4 Inserção de Médicos
+Descrição: Cadastro de médicos e suas especialidades.
+
+INSERT INTO Medico ...
+
+##3.5 Inserção de Consultas
+Descrição: Registro de consultas médicas agendadas, realizadas ou canceladas.
+
+INSERT INTO Consulta ...
+
+##3.6 Inserção de Prontuários
+Descrição: Registro clínico e diagnóstico dos pacientes.
+
+INSERT INTO Prontuario ...
+
+##3.7 Inserção de Medicamentos
+Descrição: Cadastro de medicamentos utilizados nas prescrições.
+
+INSERT INTO Medicamento ...
+
+##.8 Inserção de Prescrições
+Descrição: Associação entre prontuários e medicamentos prescritos.
+
+INSERT INTO Prescricao ...
+
+#4. Alterações na Estrutura (DDL – ALTER TABLE)
+##4.1 Ajuste do campo sexo no paciente
+Descrição: Define valores válidos para o campo sexo.
+
+ALTER TABLE Paciente ...
+
+##4.2 Ajuste do status da consulta
+Descrição: Define status possíveis para consultas.
+
+ALTER TABLE Consulta ...
+
+#5. Consultas e Manipulação de Dados
+
+##5.1 DML – Atualização de dados
+Descrição: Alteração de informações existentes no banco.
+
+UPDATE Paciente ...
+
+##5.2 DML – Remoção de dados
+Descrição: Exclusão de registros específicos.
+
+DELETE FROM medicamento ...
+
+##5.3 DQL – Consultas no banco de dados
+Descrição: Recuperação e análise de dados.
+
+SELECT * FROM consulta ...
+
+##5.4 Agrupamento de dados (GROUP BY)
+Descrição: Contagem de consultas por status.
+
+SELECT status, COUNT(*) ...
+
+#6. Controle de Acesso (DCL – Data Control Language)
+##6.1 Criação de usuário e permissões
+Descrição: Criação de usuário com permissão de leitura.
+
+CREATE USER ...
+GRANT SELECT ...
+
+##6.2 Revogação de permissões
+Descrição: Remoção de permissões de acesso.
+
+REVOKE DELETE ...
+
+# 7. Controle de Transações (DTL)
+
+##7.1 COMMIT – Confirmação de alterações
+Descrição: Confirma alterações no banco de dados.
+
+START TRANSACTION;
+COMMIT;
+
+##7.2 ROLLBACK – Desfaz alterações
+Descrição: Cancela alterações feitas na transação.
+
+START TRANSACTION;
+ROLLBACK;
+
+------------------------------------------------------------
+SQL COMPLETO
+------------------------------------------------------------
+
 CREATE DATABASE clinica_medica_db;
 
 -- Tabela plano de Saude
@@ -358,10 +513,14 @@ ALTER TABLE Paciente
 MODIFY COLUMN sexo ENUM('M','F') NOT NULL;
 DESCRIBE Paciente;
 
+
 ALTER TABLE Consulta
 MODIFY status ENUM('Agendada','Realizada','Cancelada') DEFAULT 'Agendada';
 
+
+------------------------------------------------------------
 Consultas Avançadas (DML, DDL, DTL, DQL, DCL)
+------------------------------------------------------------
 DML (Data Manipulation Language): Manipula dados nas tabelas (sem alterar estrutura).
 
 1. Atualizar telefone de um paciente
@@ -372,7 +531,6 @@ WHERE id_paciente = 1;
 2. Remover uma um medicamento especifico
 DELETE FROM medicamento
 WHERE id_medicamento = 30;
-
 
 DQL (Data Query Language): Consulta dados (alguns chamam de DML, mas prefira DQL em provas).
 1. Listar todas as consultas com o médico de id 1
